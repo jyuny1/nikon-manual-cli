@@ -10,7 +10,9 @@ import type {
 } from "./types.js";
 
 type CheerioRoot = CheerioAPI;
-type DomNode = ReturnType<ReturnType<CheerioAPI>["contents"]>[number];
+type DomNode =
+  | ReturnType<ReturnType<CheerioAPI>["contents"]>[number]
+  | ReturnType<CheerioAPI["root"]>[number];
 type DomElement = Extract<DomNode, { tagName: string }>;
 type CheerioSelection = Cheerio<DomNode>;
 
