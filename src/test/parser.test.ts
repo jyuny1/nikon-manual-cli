@@ -189,7 +189,7 @@ describe("parser", () => {
       assert.match(page.markdown, /\| \*\*5（延遲）\*\* \| 等待較長時間 \|/);
 
       // Blockquoted notes and cautions (including standalone div.caution)
-      assert.match(page.markdown, /> 請參考 \[a1：AF-C 優先選擇\]\(csma_a1\.html#af-c\)\./);
+      assert.match(page.markdown, /> 請參考 \[a1：AF-C 優先選擇\]\(csma_a1\.html#af-c\)。/);
       assert.match(page.markdown, /> 警告：高速連拍時請勿關閉追蹤穩定度。/);
       assert.match(page.markdown, /> 獨立警告區塊：請勿於低溫環境拆下電池。/);
 
