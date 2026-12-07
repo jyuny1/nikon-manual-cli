@@ -1,8 +1,18 @@
 {
   "name": "nikon-manual-cli",
   "version": "0.1.0",
+  "description": "Standalone TypeScript CLI and Pi Skill that caches Nikon online manuals locally into SQLite for fast offline search, Custom Setting lookup, and restriction-note inspection.",
+  "license": "MIT",
   "private": true,
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jyuny1/nikon-manual-cli.git"
+  },
+  "homepage": "https://github.com/jyuny1/nikon-manual-cli#readme",
+  "bugs": {
+    "url": "https://github.com/jyuny1/nikon-manual-cli/issues"
+  },
   "engines": {
     "node": ">=22.5.0"
   },
