@@ -45,7 +45,7 @@ Commands:
 
 Global Options:
   --model <name>        Camera model slug (default: z8)
-  --lang <code >        Manual language code (default: zh-tw)
+  --lang <code>         Manual language code (default: zh-tw)
   --db <path>           Override SQLite database path
   --json                Output machine-readable JSON
   -h, --help            Show this help message
@@ -277,6 +277,21 @@ export async function runCli(
       io.stderr(`Sync failed: ${msg}\n`);
       return 1;
     }
+  }
+
+  const allowedCommands = new Set([
+    "sync",
+    "status",
+    "search",
+    "setting",
+    "page",
+    "toc",
+    "notes",
+  ]);
+  if (!allowedCommands.has(parsed.command)) {
+    io.stderr(`Unknown command: ${parsed.command}\n`);
+    io.stderr(HELP_TEXT);
+    return 1;
   }
 
   const dbFileExists = dbPath === ":memory:" || fs.existsSync(dbPath);

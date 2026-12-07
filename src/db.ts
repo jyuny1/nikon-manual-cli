@@ -798,7 +798,7 @@ export class ManualDatabase {
           }
         }
 
-        if (!allMatched || directNoteHits === 0) {
+        if (!allMatched) {
           continue;
         }
 

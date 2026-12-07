@@ -130,9 +130,10 @@ describe("db", () => {
         true,
       );
 
-      // Bilingual EN title match
+      // Bilingual EN title match via FTS5 trigram
       const enResults = db.searchPages("Focus tracking");
       assert.equal(enResults[0]?.slug, "csma_a3.html");
+      assert.equal(enResults[0]?.matchedBy, "fts5");
 
       // Section prefix filtering: "csm" matches csma, "psm" excludes csma
       const csmOnly = db.searchPages("追蹤", { section: "csm" });
@@ -176,6 +177,15 @@ describe("db", () => {
       assert.equal(noteHits.length, 1);
       assert.equal(noteHits[0]?.kind, "caution");
       assert.equal(noteHits[0]?.sectionId, "blocked-shot");
+
+      // searchNotes matches setting code and page title even when not repeated in note text
+      const a3NoteHits = db.searchNotes("a3");
+      assert.equal(a3NoteHits.length, 1);
+      assert.equal(a3NoteHits[0]?.slug, "csma_a3.html");
+
+      const lockOnNoteHits = db.searchNotes("Lock-on");
+      assert.equal(lockOnNoteHits.length, 1);
+      assert.equal(lockOnNoteHits[0]?.slug, "csma_a3.html");
 
       // listToc & getStatus
       assert.equal(db.listToc({ section: "csm" }).length, 2);

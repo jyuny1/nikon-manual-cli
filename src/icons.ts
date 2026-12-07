@@ -80,8 +80,10 @@ export function decodeIcon(iconClass: string, text: string): string {
     return "";
   }
 
-  const classMap = ICON_GLYPH_MAP[iconClass];
-  if (classMap !== undefined) {
+  const classMap = Object.hasOwn(ICON_GLYPH_MAP, iconClass)
+    ? ICON_GLYPH_MAP[iconClass]
+    : undefined;
+  if (classMap !== undefined && Object.hasOwn(classMap, trimmed)) {
     const mapped = classMap[trimmed];
     if (mapped !== undefined) {
       return mapped;

@@ -68,11 +68,13 @@ describe("icons", () => {
     assert.equal(decodeIcon("xnb", "0"), "[icon:xnb:0]");
   });
 
-  it("handles multi-class span attributes and empty text cleanly", () => {
+  it("handles multi-class span attributes, empty text, and prototype-property keys safely", () => {
     assert.equal(findIconClass("icon z19jaicn1 inline"), "z19jaicn1");
     assert.equal(decodeIconSpan("icon z19jaicn1", " G "), "[MENU]");
     assert.equal(decodeIconSpan("z19jaicn2", "   "), "");
     assert.equal(decodeIconSpan("normal-span", "hello"), null);
     assert.equal(decodeIconSpan(undefined, "hello"), null);
+    assert.equal(decodeIcon("toString", "valueOf"), "[icon:toString:valueOf]");
+    assert.equal(decodeIcon("z19jaicn1", "toString"), "[icon:z19jaicn1:toString]");
   });
 });

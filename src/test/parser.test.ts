@@ -72,6 +72,8 @@ describe("parser", () => {
         <html>
           <head><title>a3：追蹤對焦連 Lock-on</title></head>
           <body>
+            <header class="outside-header">外部頁首不應被納入</header>
+            <aside class="sidebar">外部側邊欄不應被納入</aside>
             <div class="col-lg-8">
               <ol class="breadcrumb">
                 <li><a href="index.html"><span class="glyphicon-home"></span></a></li>
@@ -92,7 +94,7 @@ describe("parser", () => {
                 <a href="#blocked-shot">被遮擋的反應</a>
               </nav>
 
-              <p>設定對焦追蹤反應，按下 <span class="z19jaicn1">J</span> 確定，未知圖示 <span class="sguhround">X</span>。</p>
+              <p>設定對焦追蹤反應，按下 <span class="z19jaicn1">J</span> 確定，未知圖示 <span class="sguhround">X</span>，另見 <span class="see">0</span> 說明。</p>
 
               <section>
                 <a class="anchor" id="blocked-shot"></a>
@@ -118,6 +120,9 @@ describe("parser", () => {
                 <div class="note caution">
                   <p>警告：高速連拍時請勿關閉追蹤穩定度。</p>
                 </div>
+                <div class="caution">
+                  <p>獨立警告區塊：請勿於低溫環境拆下電池。</p>
+                </div>
               </section>
 
               <h3 id="subject-motion">主體移動</h3>
@@ -128,6 +133,7 @@ describe("parser", () => {
               <nav aria-label="Page navigation"><a href="csma_a4.html">下一頁</a></nav>
               <script>console.log("should be removed");</script>
             </div>
+            <footer>外部頁尾不應被納入</footer>
           </body>
         </html>
       `;
@@ -148,6 +154,14 @@ describe("parser", () => {
         "a3：追蹤對焦連 Lock-on",
       ]);
 
+      // Content outside div.col-lg-8 is excluded
+      assert.equal(page.plainText.includes("外部頁首不應被納入"), false);
+      assert.equal(page.plainText.includes("外部側邊欄不應被納入"), false);
+      assert.equal(page.plainText.includes("外部頁尾不應被納入"), false);
+      assert.equal(page.markdown.includes("外部頁首不應被納入"), false);
+      assert.equal(page.markdown.includes("外部側邊欄不應被納入"), false);
+      assert.equal(page.markdown.includes("外部頁尾不應被納入"), false);
+
       // Questionnaire, hidden-print, page navigation, nav.anchor, and script are stripped
       assert.equal(page.plainText.includes("問卷調查"), false);
       assert.equal(page.plainText.includes("列印按鈕"), false);
@@ -158,6 +172,8 @@ describe("parser", () => {
       assert.match(page.markdown, /\[MENU\] → \[用戶設定選單\] → a3/);
       assert.match(page.markdown, /按下 \[OK\] 確定/);
       assert.match(page.markdown, /\[icon:sguhround:X\]/);
+      assert.match(page.markdown, /另見 → 說明/);
+      assert.match(page.plainText, /另見 → 說明/);
 
       // Absolute image URLs
       assert.deepEqual(page.images, [
@@ -172,9 +188,10 @@ describe("parser", () => {
       assert.match(page.markdown, /\| 選項 \| 說明 \\\| 備註 \|/);
       assert.match(page.markdown, /\| \*\*5（延遲）\*\* \| 等待較長時間 \|/);
 
-      // Blockquoted notes and cautions
+      // Blockquoted notes and cautions (including standalone div.caution)
       assert.match(page.markdown, /> 請參考 \[a1：AF-C 優先選擇\]\(csma_a1\.html#af-c\)\./);
       assert.match(page.markdown, /> 警告：高速連拍時請勿關閉追蹤穩定度。/);
+      assert.match(page.markdown, /> 獨立警告區塊：請勿於低溫環境拆下電池。/);
 
       // Cross-links
       assert.equal(page.links.some((l) => l.slug === "csma_a1.html" && l.anchor === "af-c"), true);
@@ -199,6 +216,13 @@ describe("parser", () => {
       const cautionNote = page.notes.find((n) => n.kind === "caution");
       assert.ok(cautionNote);
       assert.match(cautionNote.text, /高速連拍時請勿關閉追蹤穩定度/);
+
+      const standaloneCaution = page.notes.find((n) =>
+        n.text.includes("獨立警告區塊"),
+      );
+      assert.ok(standaloneCaution);
+      assert.equal(standaloneCaution.kind, "caution");
+      assert.equal(standaloneCaution.sectionId, "blocked-shot");
 
       const subRestriction = page.notes.find((n) =>
         n.text.includes("不能保證對所有移動都有效"),

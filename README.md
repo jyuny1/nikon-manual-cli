@@ -4,7 +4,7 @@ A standalone TypeScript CLI and Pi Skill that caches Nikon online reference manu
 
 ## Requirements
 
-- Node.js `>=22.5.0` (uses built-in `node:sqlite`, `fetch`, and `node:test`; verified target: Node.js v26.13.0)
+- Node.js `>=22.5.0` (uses built-in `node:sqlite`, `fetch`, and `node:test`; target runtime: Node.js `>=22.5.0`)
 
 ## Installation & Build
 

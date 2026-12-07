@@ -59,6 +59,7 @@ async function fetchWithRetry(
           response.headers.get("retry-after"),
         );
         const backoff = retryAfter ?? 500 * 2 ** attempt;
+        await response.body?.cancel().catch(() => {});
         await sleep(backoff);
         continue;
       }
@@ -103,6 +104,7 @@ export async function syncManual(options: SyncOptions): Promise<SyncStats> {
 
   const indexRes = await fetchWithRetry(indexUrl, {}, fetchFn);
   if (!indexRes.ok) {
+    await indexRes.body?.cancel().catch(() => {});
     throw new Error(
       `Failed to fetch manual index (${indexUrl}): HTTP ${indexRes.status} ${indexRes.statusText}`,
     );
@@ -112,6 +114,7 @@ export async function syncManual(options: SyncOptions): Promise<SyncStats> {
 
   // Best-effort fetch of English index for bilingual title enrichment
   const enTitleMap = new Map<string, string>();
+  let enIndexLoaded = false;
   if (lang !== "en") {
     const enBaseUrl = `https://onlinemanual.nikonimglib.com/${model}/en/`;
     const enIndexUrl = new URL("index.html", enBaseUrl).toString();
@@ -123,6 +126,9 @@ export async function syncManual(options: SyncOptions): Promise<SyncStats> {
         for (const entry of enParsed.entries) {
           enTitleMap.set(entry.slug, entry.title);
         }
+        enIndexLoaded = true;
+      } else {
+        await enRes.body?.cancel().catch(() => {});
       }
     } catch {
       // Continue gracefully if EN index is unavailable
@@ -161,8 +167,10 @@ export async function syncManual(options: SyncOptions): Promise<SyncStats> {
         workerRequests += 1;
 
         const pageUrl = new URL(entry.slug, baseUrl).toString();
-        const titleEn = enTitleMap.get(entry.slug) ?? "";
         const cached = cachedValidators.get(entry.slug);
+        const titleEn =
+          enTitleMap.get(entry.slug) ??
+          (enIndexLoaded ? "" : (cached?.titleEn ?? ""));
         const reqHeaders: Record<string, string> = {};
 
         if (!force && cached) {
@@ -202,6 +210,7 @@ export async function syncManual(options: SyncOptions): Promise<SyncStats> {
           }
 
           if (!res.ok) {
+            await res.body?.cancel().catch(() => {});
             throw new Error(`HTTP ${res.status} ${res.statusText}`);
           }
 

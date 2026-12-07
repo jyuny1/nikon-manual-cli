@@ -1,4 +1,5 @@
 import * as cheerio from "cheerio";
+import type { Cheerio, CheerioAPI } from "cheerio";
 import { decodeIconSpan } from "./icons.js";
 import type {
   CrossLink,
@@ -8,10 +9,10 @@ import type {
   TocEntry,
 } from "./types.js";
 
-type CheerioRoot = ReturnType<typeof cheerio.load>;
-type CheerioSelection = ReturnType<CheerioRoot>;
-type DomNode = ReturnType<CheerioSelection["toArray"]>[number];
+type CheerioRoot = CheerioAPI;
+type DomNode = ReturnType<ReturnType<CheerioAPI>["contents"]>[number];
 type DomElement = Extract<DomNode, { tagName: string }>;
+type CheerioSelection = Cheerio<DomNode>;
 
 export interface ParsedIndex {
   firmwareVersion: string;
@@ -214,8 +215,8 @@ function isElementNode(node: DomNode): node is DomElement {
 
 function isTextNode(
   node: DomNode,
-): node is Extract<DomNode, { type: "text"; data: string }> {
-  return node.type === "text";
+): node is Extract<DomNode, { data: string }> {
+  return String(node.type) === "text";
 }
 
 function renderInlineNodes($: CheerioRoot, nodes: DomNode[]): string {
@@ -481,7 +482,10 @@ function renderElementBlock(
     return renderTable($, $el);
   }
 
-  if (tag === "blockquote" || (tag === "div" && $el.hasClass("note"))) {
+  if (
+    tag === "blockquote" ||
+    (tag === "div" && ($el.hasClass("note") || $el.hasClass("caution")))
+  ) {
     const inner = renderBlockChildren($, $el.contents().toArray());
     if (!inner) {
       return "";
@@ -753,7 +757,7 @@ function extractNotes($: CheerioRoot, $main: CheerioSelection): NoteEntry[] {
         continue;
       }
 
-      if (tag === "div" && $el.hasClass("note")) {
+      if (tag === "div" && ($el.hasClass("note") || $el.hasClass("caution"))) {
         const kind = $el.hasClass("caution") ? "caution" : "note";
         const text = collapseSpaces($el.text());
         pushNote({
@@ -868,7 +872,7 @@ export function parsePageHtml(
   const normalizedBase = ensureTrailingSlash(baseUrl);
   const docTitle = collapseSpaces($("title").first().text());
 
-  let $main = $("div.col-lg-8").first();
+  let $main: Cheerio<DomNode> = $("div.col-lg-8").first();
   if ($main.length === 0) {
     $main = $("main").first();
   }

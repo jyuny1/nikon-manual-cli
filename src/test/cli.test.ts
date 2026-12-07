@@ -75,7 +75,7 @@ describe("cli", () => {
     assert.match(cap.stdout.join(""), /nikon-manual/);
   });
 
-  it("prints clear sync guidance to stderr when DB does not exist", async () => {
+  it("prints clear sync guidance to stderr when DB does not exist, returns Unknown command for invalid commands, and reports status --json", async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "nikon-cli-missing-"));
     try {
       const missingDb = path.join(tmpDir, "missing.sqlite");
@@ -89,6 +89,27 @@ describe("cli", () => {
         cap.stderr.join(""),
         /Manual index not found\. Run: nikon-manual sync --model z8 --lang zh-tw/,
       );
+
+      const unknownCap = createCaptureIo();
+      const unknownCode = await runCli(
+        ["bogus-command", "--model", "z8", "--lang", "zh-tw", "--db", missingDb],
+        unknownCap.io,
+      );
+      assert.equal(unknownCode, 1);
+      assert.match(unknownCap.stderr.join(""), /Unknown command: bogus-command/);
+      assert.equal(unknownCap.stderr.join("").includes("Manual index not found"), false);
+
+      const statusCap = createCaptureIo();
+      const statusCode = await runCli(
+        ["status", "--model", "z8", "--lang", "zh-tw", "--db", missingDb, "--json"],
+        statusCap.io,
+      );
+      assert.equal(statusCode, 0);
+      const statusJson = JSON.parse(statusCap.stdout.join(""));
+      assert.equal(statusJson.exists, false);
+      assert.equal(statusJson.pageCount, 0);
+      assert.equal(statusJson.model, "z8");
+      assert.equal(statusJson.lang, "zh-tw");
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
